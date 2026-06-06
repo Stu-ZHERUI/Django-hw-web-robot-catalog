@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Catalog</title>
+    <link rel="stylesheet" href="{% static 'robots/css/style.css' %}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="{% url 'index' %}" class="nav-brand"><span class="nav-brand-icon">🤖</span> Robot Catalog</a>
+        <ul class="nav-links">
+            <li><a href="{% url 'index' %}">Home</a></li>
+            <li><a href="{% url 'robot_add' %}">+ Add Robot</a></li>
+        </ul>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="container">
+    {% for msg in messages %}
+    <div class="flash-msg {% if msg.tags %}flash-{{ msg.tags }}{% endif %}">{{ msg }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<section class="hero">
+    <div class="container">
+        <h1 class="hero-title">Robot Directory</h1>
+        <p class="hero-subtitle">Browse our catalog of industrial, humanoid, medical and educational robots from leading manufacturers worldwide.</p>
+        <div class="hero-actions">
+            <a href="{% url 'robot_add' %}" class="btn btn-primary">+ Add New Robot</a>
+            <a href="#catalog" class="btn btn-accent">Browse Catalog &#9660;</a>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-icon">🤖</span>
+            <span class="stat-value">{{ stats.robot_count }}</span>
+            <span class="stat-label">Robots</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">🏭</span>
+            <span class="stat-value">{{ stats.manufacturer_count }}</span>
+            <span class="stat-label">Manufacturers</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">🔧</span>
+            <span class="stat-value">{{ stats.app_count }}</span>
+            <span class="stat-label">Applications</span>
+        </div>
+    </div>
+
+    <h2 id="catalog" class="section-title">🤖 Robot Catalog</h2>
+
+    {% if robots %}
+    <div class="robot-grid">
+        {% for robot in robots %}
+        <div class="robot-card">
+            <div class="robot-card-thumb thumb-{{ robot.robot_type }}">
+                <span class="robot-card-type-badge">{{ robot.get_robot_type_display }}</span>
+            </div>
+            <div class="robot-card-body">
+                <h3 class="robot-card-title">{{ robot.model_name }}</h3>
+                <div class="robot-card-meta">
+                    by {{ robot.manufacturer.name }}
+                    {% if robot.year_released %}&middot; {{ robot.year_released }}{% endif %}
+                </div>
+                <div class="robot-card-tags">
+                    {% if robot.is_autonomous %}<span class="tag tag-autonomous">Autonomous</span>{% endif %}
+                    {% for app in robot.applications.all|slice:":3" %}
+                    <span class="tag">{{ app.name }}</span>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'robot_detail' robot.id %}" class="btn btn-accent btn-sm">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🤖</div>
+        <p>No robots in the catalog yet.</p>
+        <a href="{% url 'robot_add' %}" class="btn btn-primary">Add the First Robot</a>
+    </div>
+    {% endif %}
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p>Robot Catalog &copy; 2024 &mdash; Built with Django</p>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Robot — Robot Catalog</title>
+    <link rel="stylesheet" href="{% static 'robots/css/style.css' %}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a href="{% url 'index' %}" class="nav-brand"><span class="nav-brand-icon">🤖</span> Robot Catalog</a>
+        <ul class="nav-links">
+            <li><a href="{% url 'index' %}">Home</a></li>
+            <li><a href="{% url 'robot_add' %}">+ Add Robot</a></li>
+        </ul>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="container">
+    {% for msg in messages %}
+    <div class="flash-msg {% if msg.tags %}flash-{{ msg.tags }}{% endif %}">{{ msg }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title"><span class="page-title-icon">➕</span> Add New Robot</h1>
+            <ul class="breadcrumb">
+                <li><a href="{% url 'index' %}">Home</a></li>
+                <li>Add Robot</li>
+            </ul>
+        </div>
+    </div>
+
+    {% if errors %}
+    <ul class="error-list">
+        {% for err in errors %}<li>{{ err }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <div class="form-card">
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Model Name <span class="required">*</span></label>
+                <input type="text" name="model_name" class="form-control {% if errors and not form_data.model_name %}error{% endif %}" value="{{ form_data.model_name }}" placeholder="e.g. Spot, Atlas, UR5...">
+            </div>
+
+            <div class="form-group">
+                <label>Robot Type <span class="required">*</span></label>
+                <select name="robot_type" class="form-control">
+                    <option value="">-- Select Type --</option>
+                    {% for val, label in robot_types %}
+                    <option value="{{ val }}" {% if form_data.robot_type == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+                <div class="form-group">
+                    <label>Year Released</label>
+                    <input type="number" name="year_released" class="form-control" value="{{ form_data.year_released }}" placeholder="e.g. 2023">
+                </div>
+                <div class="form-group">
+                    <label>Weight (kg)</label>
+                    <input type="number" name="weight_kg" step="0.1" class="form-control" value="{{ form_data.weight_kg }}" placeholder="e.g. 32.5">
+                </div>
+                <div class="form-group">
+                    <label>Price (USD)</label>
+                    <input type="number" name="price" step="0.01" class="form-control" value="{{ form_data.price }}" placeholder="e.g. 74500">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" placeholder="Describe the robot...">{{ form_data.description }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" name="is_autonomous" id="id_autonomous" {% if form_data.is_autonomous %}checked{% endif %}>
+                    <label for="id_autonomous">Autonomous operation</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Manufacturer <span class="required">*</span></label>
+                <select name="manufacturer_id" class="form-control {% if errors and not form_data.manufacturer_id %}error{% endif %}">
+                    <option value="">-- Select Manufacturer --</option>
+                    {% for m in manufacturers %}
+                    <option value="{{ m.id }}" {% if form_data.manufacturer_id == m.id|stringformat:"s" %}selected{% endif %}>{{ m.name }} ({{ m.country }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <fieldset style="border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:1rem;margin-bottom:1.25rem;">
+                <legend style="font-family:'Orbitron',sans-serif;font-size:0.85rem;color:#00e5ff;padding:0 0.5rem;">Certification (One-to-One)</legend>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+                    <div class="form-group">
+                        <label>Cert Number <span class="required">*</span></label>
+                        <input type="text" name="cert_number" class="form-control {% if errors and not form_data.cert_number %}error{% endif %}" value="{{ form_data.cert_number }}" placeholder="e.g. CERT-2024-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Issue Date <span class="required">*</span></label>
+                        <input type="date" name="issue_date" class="form-control {% if errors and not form_data.issue_date %}error{% endif %}" value="{{ form_data.issue_date }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="date" name="expiry_date" class="form-control" value="{{ form_data.expiry_date }}">
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="form-group">
+                <label>Applications (Many-to-Many)</label>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0.5rem;padding:0.75rem;background:rgba(255,255,255,0.02);border-radius:6px;">
+                    {% for app in applications %}
+                    <div class="checkbox-group">
+                        <input type="checkbox" name="app_ids" value="{{ app.id }}" id="app_{{ app.id }}"
+                            {% if app.id|stringformat:"s" in form_data.app_ids %}checked{% endif %}>
+                        <label for="app_{{ app.id }}">{{ app.name }}</label>
+                    </div>
+                    {% empty %}
+                    <p style="color:#666;font-size:0.85rem;">No applications defined yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add Robot</button>
+                <a href="{% url 'index' %}" class="btn btn-accent">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p>Robot Catalog &copy; 2024 &mdash; Built with Django</p>
+    </div>
+</footer>
+</body>
+</html>
